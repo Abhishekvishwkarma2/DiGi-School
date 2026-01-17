@@ -1,0 +1,10 @@
+[10-Sep-2025 14:17:46 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'eadmissi_digis_usr'@'localhost' to database 'eadmission_digi_school' in /home2/eadmission348/public_html/digi_school_online/student/include/config.php:6
+Stack trace:
+#0 /home2/eadmission348/public_html/digi_school_online/student/include/config.php(6): mysqli_connect('localhost', 'eadmissi_digis_...', Object(SensitiveParameterValue), 'eadmission_digi...')
+#1 {main}
+  thrown in /home2/eadmission348/public_html/digi_school_online/student/include/config.php on line 6
+[10-Sep-2025 14:49:18 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'eadmissi_digis_usr'@'localhost' to database 'eadmission_digi_school' in /home2/eadmission348/public_html/digi_school_online/student/include/config.php:6
+Stack trace:
+#0 /home2/eadmission348/public_html/digi_school_online/student/include/config.php(6): mysqli_connect('localhost', 'eadmissi_digis_...', Object(SensitiveParameterValue), 'eadmission_digi...')
+#1 {main}
+  thrown in /home2/eadmission348/public_html/digi_school_online/student/include/config.php on line 6

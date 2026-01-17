@@ -1,0 +1,108 @@
+[03-Dec-2025 11:29:36 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'email2' in 'field list' in /home4/digischoolclo558/public_html/online/query3.php:613
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query3.php(613): mysqli->next_result()
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query3.php on line 613
+[03-Dec-2025 11:30:09 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'email2' in 'field list' in /home4/digischoolclo558/public_html/online/query3.php:613
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query3.php(613): mysqli->next_result()
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query3.php on line 613
+[03-Dec-2025 11:30:14 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'email2' in 'field list' in /home4/digischoolclo558/public_html/online/query3.php:613
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query3.php(613): mysqli->next_result()
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query3.php on line 613
+[03-Dec-2025 11:31:22 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'paper_size`, `page`, `status`, `reason`) VALUES
+('A4', 'receipt.php', 'Active', ' at line 1 in /home4/digischoolclo558/public_html/online/query3.php:613
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query3.php(613): mysqli->next_result()
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query3.php on line 613
+[06-Dec-2025 07:00:40 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: DROP command denied to user 'digischo_db_user25'@'localhost' for table 'attendance' in /home4/digischoolclo558/public_html/online/query.php:8
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(8): mysqli_query(Object(mysqli), 'TRUNCATE TABLE ...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 8
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(include/config.php): Failed to open stream: No such file or directory in /home4/digischoolclo558/public_html/online/restore.php on line 2
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(): Failed opening 'include/config.php' for inclusion (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home4/digischoolclo558/public_html/online/restore.php on line 2
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(include/header.php): Failed to open stream: No such file or directory in /home4/digischoolclo558/public_html/online/restore.php on line 45
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(): Failed opening 'include/header.php' for inclusion (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home4/digischoolclo558/public_html/online/restore.php on line 45
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(include/footer.php): Failed to open stream: No such file or directory in /home4/digischoolclo558/public_html/online/restore.php on line 86
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(): Failed opening 'include/footer.php' for inclusion (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home4/digischoolclo558/public_html/online/restore.php on line 86
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(include/scrolltotop.php): Failed to open stream: No such file or directory in /home4/digischoolclo558/public_html/online/restore.php on line 96
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(): Failed opening 'include/scrolltotop.php' for inclusion (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home4/digischoolclo558/public_html/online/restore.php on line 96
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(include/script.php): Failed to open stream: No such file or directory in /home4/digischoolclo558/public_html/online/restore.php on line 98
+[06-Dec-2025 11:05:44 UTC] PHP Warning:  include_once(): Failed opening 'include/script.php' for inclusion (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home4/digischoolclo558/public_html/online/restore.php on line 98
+[06-Dec-2025 13:19:20 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'paytm_gateway_charge_id' in 'where clause' in /home4/digischoolclo558/public_html/online/query.php:11
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(11): mysqli_query(Object(mysqli), 'SELECT `head_na...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 11
+[06-Dec-2025 13:22:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'paytm_gateway_charge_id' in 'where clause' in /home4/digischoolclo558/public_html/online/query.php:13
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(13): mysqli_query(Object(mysqli), 'SELECT head_nam...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 13
+[06-Dec-2025 13:22:59 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'paytm_gateway_charge_id' in 'where clause' in /home4/digischoolclo558/public_html/online/query.php:13
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(13): mysqli_query(Object(mysqli), 'SELECT head_nam...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 13
+[06-Dec-2025 13:42:14 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''1' at line 1 in /home4/digischoolclo558/public_html/online/query.php:13
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(13): mysqli_query(Object(mysqli), 'SELECT * FROM `...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 13
+[06-Dec-2025 13:42:33 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''1' at line 1 in /home4/digischoolclo558/public_html/online/query.php:13
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(13): mysqli_query(Object(mysqli), 'SELECT * FROM `...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 13
+[09-Dec-2025 06:34:53 UTC] PHP Warning:  Undefined array key 0 in /home4/digischoolclo558/public_html/online/query.php on line 16
+[09-Dec-2025 06:34:53 UTC] PHP Warning:  Undefined array key 0 in /home4/digischoolclo558/public_html/online/query.php on line 16
+[09-Dec-2025 06:39:31 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'digischo_db_user25'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(21): mysqli->multi_query('\nGRANT ALL PRIV...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:40:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'digischo_db_user25'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(21): mysqli->multi_query('\nGRANT ALL PRIV...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:41:29 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'digischo_db_user25'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(21): mysqli->multi_query('\nGRANT ALL PRIV...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:41:32 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'digischo_db_user25'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(21): mysqli->multi_query('\nGRANT ALL PRIV...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:42:13 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'digischo_db_user25'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(21): mysqli->multi_query('\nGRANT ALL PRIV...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:52:18 UTC] PHP Warning:  Undefined variable $root in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:52:18 UTC] PHP Fatal error:  Uncaught Error: Call to a member function multi_query() on null in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:52:20 UTC] PHP Warning:  Undefined variable $root in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 06:52:20 UTC] PHP Fatal error:  Uncaught Error: Call to a member function multi_query() on null in /home4/digischoolclo558/public_html/online/query.php:21
+Stack trace:
+#0 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 21
+[09-Dec-2025 07:28:27 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:7
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(7): mysqli_connect('localhost', 'root', Object(SensitiveParameterValue))
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 7
+[09-Dec-2025 07:28:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: YES) in /home4/digischoolclo558/public_html/online/query.php:7
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/query.php(7): mysqli_connect('localhost', 'root', Object(SensitiveParameterValue))
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/query.php on line 7

@@ -1,0 +1,502 @@
+<?php
+include_once('include/config.php'); // expects $conn as mysqli connection
+include_once("payu_config.php");
+session_start();
+$student = null;
+$fees = [];
+$selected_months = isset($_GET['months']) && is_array($_GET['months']) ? $_GET['months'] : [];
+$months_list = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+
+// Fetch paid months if admission number provided
+$paid_months = [];
+if (!empty($_GET['admission_no'])) {
+    $admission_no_for_paid = mysqli_real_escape_string($conn, $_GET['admission_no']);
+    $paid_sql = "SELECT GROUP_CONCAT(months_paid) AS paid_months
+                 FROM fee_transactions
+                 WHERE admission_number = '$admission_no_for_paid'";
+    $paid_res = mysqli_query($conn, $paid_sql);
+    if ($paid_res && mysqli_num_rows($paid_res) > 0) {
+        $paid_row = mysqli_fetch_assoc($paid_res);
+        if (!empty($paid_row['paid_months'])) {
+            $paid_months = array_unique(array_map('trim', explode(",", $paid_row['paid_months'])));
+        }
+    }
+}
+
+if (isset($_GET['admission_no']) && !empty($selected_months)) {
+    $admission_no = mysqli_real_escape_string($conn, $_GET['admission_no']);
+
+    // Fetch student
+    $student_sql = "SELECT * FROM master_student_details WHERE admission_no = '$admission_no' LIMIT 1";
+    $res = mysqli_query($conn, $student_sql);
+    if ($res && mysqli_num_rows($res) > 0) {
+        $student = mysqli_fetch_assoc($res);
+        // Fetch fees for student's class and category
+        $class_id = $student['class'];
+        $category_id = $student['category'];
+        $adm_cate = strtolower(trim($student['adm_cate'])); // new / old etc.
+        $sql = "SELECT fh.fee_head, fh.frequency, fh.month, fpc.fee_value
+                FROM fee_plan_config fpc
+                JOIN master_fee_head_group fh 
+                  ON fh.fee_head_group_id = fpc.fee_head_id
+                WHERE fpc.class_id = '$class_id' AND fpc.category_id = '$category_id'";
+
+        $fees_res = mysqli_query($conn, $sql);
+        if ($fees_res && mysqli_num_rows($fees_res) > 0) {
+            while ($fee = mysqli_fetch_assoc($fees_res)) {
+                  // ✅ Skip Annual Fee if student is NEW (first time admission)
+        if ($adm_cate === 'new' && stripos($fee['fee_head'], 'Annual Fee') !== false) {
+            continue;
+        }
+        // ✅ Skip Admission Fee if student is OLD
+        if ($adm_cate === 'old' && stripos($fee['fee_head'], 'Admission Fee') !== false) {
+            continue;
+        }
+
+                $applicable_months = array_filter(array_map('trim', explode(",", $fee['month'])));
+                $matched_months = array_values(array_intersect($selected_months, $applicable_months));
+                if (!empty($matched_months)) {
+                    $month_count = count($matched_months);
+                    $fees[] = [
+                        'fee_head'       => $fee['fee_head'],
+                        'fee_value'      => (float)$fee['fee_value'] * $month_count,
+                        'months_applied' => implode(", ", $matched_months)
+                    ];
+                }
+            }
+        }
+
+        // Transport fee (if any)
+        if (!empty($student['route_id'])) {
+            $route_id = (int)$student['route_id'];
+            $route_sql = "SELECT r.route_name, rfp.frequency, rfp.months, rfp.fee_value
+                          FROM route_fee_plan rfp
+                          JOIN routes r ON r.route_id = rfp.route_id
+                          WHERE rfp.route_id = $route_id
+                          LIMIT 1";
+            $route_res = mysqli_query($conn, $route_sql);
+            if ($route_res && mysqli_num_rows($route_res) > 0) {
+                $route_fee = mysqli_fetch_assoc($route_res);
+                $applicable_months = array_filter(array_map('trim', explode(",", $route_fee['months'])));
+                $matched_months = array_values(array_intersect($selected_months, $applicable_months));
+                if (!empty($matched_months)) {
+                    $month_count = count($matched_months);
+                    $fees[] = [
+                        'fee_head'       => "Transport Fee ({$route_fee['route_name']})",
+                        'fee_value'      => (float)$route_fee['fee_value'] * $month_count,
+                        'months_applied' => implode(", ", $matched_months)
+                    ];
+                }
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<?php include_once('include/header.php'); ?>
+</head>
+<body>
+	<div class="wrapper">
+		<!-- Sidebar -->
+		<?php include_once('include/sidebar.php'); ?>
+		<!-- End Sidebar -->
+
+		<div class="main-panel">
+			<div class="main-header">
+				<div class="main-header-logo">
+					<!-- Logo Header -->
+					<?php include_once('include/logo_header.php'); ?>
+					<!-- End Logo Header -->
+				</div>
+				<!-- Navbar Header -->
+				<?php include_once('include/topbar.php'); ?>
+				<!-- End Navbar -->
+			</div>
+			
+			<div class="container">
+				<div class="page-inner">
+					<div class="page-header">
+						<h3 class="fw-bold mb-3">Pay Fee</h3>
+						<ul class="breadcrumbs mb-3">
+							<li class="nav-home">
+								<a href="#">
+									<i class="icon-home"></i>
+								</a>
+							</li>
+							<li class="separator">
+								<i class="icon-arrow-right"></i>
+							</li>
+							<li class="nav-item">
+								<a href="#">Pay Fee</a>
+							</li>
+						</ul>
+					</div>
+					<div class="row">
+						<div class="col-sm-12 col-md-12">
+							<div class="card">
+								<!-- <div class="card-header">
+									<div class="card-title">Form Elements</div>
+								</div> -->
+                  				<div class="card-body">
+                    				<div class="row">
+										<form method="get">
+                        					<div class="group-group">
+												<label>Admission No:</label>
+												<input type="text" name="admission_no" required
+													value="<?= $_SESSION['admission_no']; ?>" readonly >
+
+                            					<div class="mb-3">
+                                					<label><strong>Select Months</strong></label>
+													<div class="dropdown">
+														<button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+															Choose Months
+														</button>
+														<ul class="dropdown-menu p-3" style="max-height:300px; overflow-y:auto; width:250px;">
+															<?php
+															foreach ($months_list as $i => $month) {
+																$is_paid = in_array($month, $paid_months);
+																$checked = in_array($month, $selected_months) ? "checked" : "";
+																$attr = $is_paid ? "checked disabled" : $checked;
+																echo "<li>
+																		<div class='form-check'>
+																			<input class='form-check-input month-check' type='checkbox' name='months[]' value='".htmlspecialchars($month, ENT_QUOTES)."' id='month_$i' $attr>
+																			<label class='form-check-label' for='month_$i'>".htmlspecialchars($month)."</label>
+																		</div>
+																	</li>";
+															}
+															?>
+														</ul>
+													</div>
+													<div class="mt-2">
+														<strong>Selected:</strong>
+														<span id="monthRangeText" class="text-success">
+															<?= empty($selected_months) ? "None" : htmlspecialchars(implode(", ", $selected_months)) ?>
+														</span>
+													</div>
+                            					</div>
+                        					</div>
+                        					<button type="submit" class="btn btn-secondary">Fetch Fees</button>
+                    					</form>
+										 <?php if ($student): ?>
+                    <!-- Hidden fields used by AJAX -->
+                    <input type="hidden" id="student_id" value="<?= htmlspecialchars($student['student_id']) ?>">
+                    <input type="hidden" id="admission_no" value="<?= htmlspecialchars($student['admission_no']) ?>">
+                    <input type="hidden" id="student_name" value="<?= htmlspecialchars($student['student_name']) ?>">
+                    <input type="hidden" id="email" value="<?= htmlspecialchars($student['email']) ?>">
+                    <input type="hidden" id="class_id" value="<?= htmlspecialchars($student['class']) ?>">
+
+                    <h6>
+                        Admission Number: <?= htmlspecialchars($student['admission_no']) ?></br>
+                        Student: <?= htmlspecialchars($student['student_name']) ?></br>
+                        Father Name: <?= htmlspecialchars($student['father_name']) ?></br>
+                        Mobile Number: <?= htmlspecialchars($student['contact_no']) ?></br>
+                        Email: <?= htmlspecialchars($student['email']) ?>
+                    </h6>
+                    <h6>Months: <?= htmlspecialchars(implode(", ", $selected_months)) ?></h6>
+
+                    <table class="table table-bordered">
+                        <thead>
+                        <tr>
+                            <th>Fee Head</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php $total = 0; ?>
+                        <?php foreach ($fees as $fee): ?>
+                            <tr>
+                                <td>
+                                    <?= htmlspecialchars($fee['fee_head']) ?>
+                                    <?php if (!empty($fee['months_applied'])): ?>
+                                        <small>(<?= htmlspecialchars($fee['months_applied']) ?>)</small>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= number_format((float)$fee['fee_value'], 2) ?></td>
+                            </tr>
+                            <?php $total += (float)$fee['fee_value']; ?>
+                        <?php endforeach; ?>
+                        <?php if (empty($fees)): ?>
+                            <tr><td colspan="2">No fees applicable for selected months.</td></tr>
+                        <?php endif; ?>
+                        </tbody>
+
+                        <?php if (!empty($fees)): ?>
+                            <?php
+                            $due_amount = 0.00;
+                            $adm_for_due = isset($admission_no) ? $admission_no : (isset($_GET['admission_no']) ? mysqli_real_escape_string($conn, $_GET['admission_no']) : '');
+                            if ($adm_for_due !== '') {
+                                $due_sql = "SELECT SUM(due_amount) AS total_due FROM fee_dues WHERE admission_number = '$adm_for_due'";
+                                $due_res = mysqli_query($conn, $due_sql);
+                                if ($due_res) {
+                                    $due_row = mysqli_fetch_assoc($due_res);
+                                    $due_amount = (float)($due_row['total_due'] ?? 0);
+                                }
+                            }
+                            // Late fine calculation: ₹20 for each selected month
+                            $late_fine_per_month = 20;
+
+// count selected months
+$months_count = count($selected_months);
+
+// apply fine only if more than 1 month
+$late_fine = ($months_count > 1 ? ($months_count - 1) * $late_fine_per_month : 0);
+
+$grand_total = $total + $due_amount + $late_fine;
+                            ?>
+                            <tfoot>
+                            <tr>
+                                <th style="text-align:right">Amount:</th>
+                                <th>₹<span id="monthlyFee"><?= number_format($total, 2, '.', '') ?></span></th>
+                            </tr>
+                            <tr class="bg-danger text-white">
+                                <td style="text-align:right">Prev. Due Amount:</th>
+                                <td>₹<span id="dueAmount"><?= number_format($due_amount, 2, '.', '') ?></span></th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:right">Late Fine:</th>
+                                <th>₹<span id="lateFine"><?= number_format($late_fine, 2, '.', '') ?></span></th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:right">Total Amount to be Paid:</th>
+                                <th>₹<span id="grandTotal"><?= $grand_total ?></span></th>
+                            </tr>
+                            <!-- <tr>
+                                <th style="text-align:right"><strong>Discount (₹)</strong></th>
+                                <th><input type="number" id="discountInput" value="0" min="0" disabled></th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:right"><strong>Pay Recd. (Cash)</strong></th>
+                                <th><input type="number" id="payCash" value="0" min="0" required disabled></th>
+                            </tr> -->
+                            <tr>
+                                <th style="text-align:right"><strong>Pay Recd. (Online)</strong></th>
+                                <th><input type="number" id="payOnline" value="<?= number_format($grand_total, 2, '.', '') ?>" required disabled></th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:right"><strong>Amount Paid (₹)</strong></th>
+                                <th><input type="number" id="amountPaidInput" value="<?= number_format($grand_total, 2, '.', '') ?>" step="0.01" min="0" disabled></th>
+                            </tr>
+                            <!-- <tr>
+                                <td style="text-align:right"><strong>Online Txn No.</strong></td>
+                                <td><input type="text" id="onlinetxnNumber" value=""></td>
+                            </tr>
+                            <tr>
+                                <th style="text-align:right">Total Paid:</th>
+                                <th>₹<span id="totalPaidDisplay"><?= number_format($grand_total, 2, '.', '') ?></span></th>
+                            </tr>
+                            <tr>
+                                <th style="text-align:right"><strong>Balance (₹)</strong></th>
+                                <th><input type="text" id="balanceAmount" readonly value="0.00" readonly></th>
+                            </tr>
+                            <tr>
+                                <td style="text-align:right"><strong>Remarks</strong></td>
+                                <td><textarea id="remarks"></textarea></td>
+                            </tr> -->
+                            </tfoot>
+                        <?php endif; ?>
+                    </table>
+
+                    <button type="button" id="payFeeBtn" class="btn btn-success mt-2">Pay Fee</button>
+                <?php elseif (isset($_GET['admission_no'])): ?>
+                    <p style="color:red;">Student not found or no fees for selected months.</p>
+                <?php endif; ?>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+			<?php include_once('include/footer.php'); ?>
+		</div>
+		
+		<!-- Custom template | don't include it in your project! -->
+		<?php include_once('include/custom_template.php'); ?>
+		<!-- End Custom template -->
+
+	</div>
+	<!--   Core JS Files   -->
+	<?php include_once('include/script.php'); ?>
+   <script>
+function recalculateAll() {
+    const monthlyFee  = parseFloat($("#monthlyFee").text()) || 0;
+    const dueAmount   = parseFloat($("#dueAmount").text()) || 0;
+    const lateFine    = parseFloat($("#lateFine").text()) || 0;
+    const discount    = parseFloat($("#discountInput").val()) || 0;
+    const cashPaid    = parseFloat($("#payCash").val()) || 0;
+    const onlinePaid  = parseFloat($("#payOnline").val()) || 0;
+
+    const totalPayable = monthlyFee + dueAmount + lateFine;
+    const grandTotal = Math.max(totalPayable - discount, 0);
+    const totalReceived = cashPaid + onlinePaid;
+    const balance = Math.max(grandTotal - totalReceived, 0);
+    
+
+    $("#grandTotal").text(grandTotal.toFixed(2));
+    $("#amountPaidInput").val(totalReceived.toFixed(2));
+    $("#totalPaidDisplay").text(totalReceived.toFixed(2));
+    $("#balanceAmount").val(balance.toFixed(2));
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (document.getElementById("discountInput")) document.getElementById("discountInput").addEventListener("input", recalculateAll);
+    if (document.getElementById("amountPaidInput")) document.getElementById("amountPaidInput").addEventListener("input", recalculateAll);
+
+    document.querySelectorAll(".month-check").forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+            let selected = [];
+            document.querySelectorAll(".month-check:checked:not(:disabled)").forEach(cb => selected.push(cb.value));
+            document.getElementById("monthRangeText").innerText = selected.length > 0 ? selected.join(", ") : "None";
+        });
+    });
+});
+document.addEventListener("DOMContentLoaded", function () {
+    const checkboxes = document.querySelectorAll(".month-checkbox");
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener("change", function () {
+            const allMonths = Array.from(checkboxes);
+            const checkedIndexes = allMonths
+                .map((c, i) => c.checked ? i : -1)
+                .filter(i => i !== -1);
+
+            if (checkedIndexes.length >= 1) {
+                const first = Math.min(...checkedIndexes);
+                const lastClicked = allMonths.indexOf(this);
+
+                if (this.checked) {
+                    let start = Math.min(first, lastClicked);
+                    let end = Math.max(first, lastClicked);
+                    for (let i = start; i <= end; i++) {
+                        allMonths[i].checked = true;
+                    }
+                }
+            }
+        });
+    });
+});
+$(function () {
+    $("#discountInput, #payCash, #payOnline").on("input", recalculateAll);
+    recalculateAll();
+    // On focusout of Admission No input
+    $("input[name='admission_no']").on("focusout", function () {
+        let admissionNo = $(this).val().trim();
+        if (admissionNo === "") return;
+
+        $.ajax({
+            url: "ajax/get_paid_months.php",
+            type: "POST",
+            data: { admission_no: admissionNo },
+            dataType: "json",
+            success: function (res) {
+                if (res.status === "success") {
+                    // First, reset all checkboxes
+                    $(".month-check").prop("checked", false).prop("disabled", false);
+
+                    // Then mark paid months as checked and disabled
+                    res.paid_months.forEach(function (month) {
+                        $(".month-check[value='" + month + "']")
+                            .prop("checked", true)
+                            .prop("disabled", true);
+                    });
+
+                    // Update the Selected months text
+                    let selected = [];
+                    $(".month-check:checked:not(:disabled)").each(function () {
+                        selected.push($(this).val());
+                    });
+                    $("#monthRangeText").text(selected.length > 0 ? selected.join(", ") : "None");
+                }
+            }
+        });
+    });
+    $(document).on("change", ".month-check", function () {
+    let monthsOrder = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+
+    let firstCheckedIndex = -1;
+    let lastCheckedIndex = -1;
+
+    // Find first and last checked month in the order
+    $(".month-check").each(function (i) {
+        if ($(this).is(":checked")) {
+            if (firstCheckedIndex === -1) firstCheckedIndex = i;
+            lastCheckedIndex = i;
+        }
+    });
+
+    // Fill in-between months if two are selected
+    if (firstCheckedIndex !== -1 && lastCheckedIndex !== -1 && lastCheckedIndex > firstCheckedIndex) {
+        for (let i = firstCheckedIndex; i <= lastCheckedIndex; i++) {
+            let cb = $(".month-check[value='" + monthsOrder[i] + "']");
+            if (!cb.prop("disabled")) { // skip paid months
+                cb.prop("checked", true);
+            }
+        }
+    }
+
+    // Update Selected months text
+    let selected = [];
+    $(".month-check:checked:not(:disabled)").each(function () {
+        selected.push($(this).val());
+    });
+    $("#monthRangeText").text(selected.length > 0 ? selected.join(", ") : "None");
+});
+
+    $("#payFeeBtn").on("click", function () {
+    let selectedMonths = [];
+    $(".month-check:checked:not(:disabled)").each(function () {
+        selectedMonths.push($(this).val());
+    });
+
+    if (selectedMonths.length === 0) {
+        alert("Please select at least one month.");
+        return;
+    }
+
+    let feeDetails = [];
+    $("table tbody tr").each(function () {
+        let head = $(this).find("td:first").text().trim();
+        let amount = parseFloat($(this).find("td:last").text().replace(/,/g,'')) || 0;
+        if (head !== "" && amount > 0) {
+            let monthsApplied = $(this).find("small").text().replace(/[()]/g, "").trim();
+            feeDetails.push({
+                fee_head: head,
+                months_applied: monthsApplied,
+                amount: amount
+            });
+        }
+    });
+
+    const data = {
+        student_id: $("#student_id").val(),
+        admission_no: $("#admission_no").val(),
+        student_name: $("#student_name").val(),
+        email: $("#email").val(),
+        class: $("#class_id").val(),
+        months_paid: selectedMonths.join(","),
+        amount_paid: $("#amountPaidInput").val(),
+        discount: $("#discountInput").val(),
+        cash: $("#payCash").val(),
+        online: $("#payOnline").val(),
+        online_txn_id: $("#onlinetxnNumber").val(),
+        remarks: $("#remarks").val(),
+        grandTotal: $("#grandTotal").text(),
+        dues: $("#balanceAmount").val(),
+        fee_details: JSON.stringify(feeDetails)
+    };
+
+    // Send data to PHP checkout page
+    $.post("payu_checkout.php", data, function (html) {
+        $("body").append(html); // append form returned by PHP
+        $("#payuForm").submit(); // auto-submit PayU form
+    });
+});
+
+});
+</script>
+
+</body>
+</html>

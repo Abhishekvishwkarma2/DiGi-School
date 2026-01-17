@@ -1,0 +1,7 @@
+[23-Sep-2025 08:02:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /home2/gnpsgomoh88/public_html/online_digi_school/admin/include/config.php:16
+Stack trace:
+#0 /home2/gnpsgomoh88/public_html/online_digi_school/admin/include/config.php(16): mysqli_connect('localhost', 'root', Object(SensitiveParameterValue), 'digi_school')
+#1 {main}
+  thrown in /home2/gnpsgomoh88/public_html/online_digi_school/admin/include/config.php on line 16
+[23-Sep-2025 08:06:31 UTC] PHP Warning:  Undefined global variable $_SESSION in /home2/gnpsgomoh88/public_html/online_digi_school/admin/include/config.php on line 6
+[23-Sep-2025 08:06:31 UTC] PHP Warning:  Trying to access array offset on null in /home2/gnpsgomoh88/public_html/online_digi_school/admin/include/config.php on line 6

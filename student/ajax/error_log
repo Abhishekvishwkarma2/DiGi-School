@@ -1,0 +1,17 @@
+[08-Dec-2025 08:04:06 UTC] PHP Warning:  Undefined array key "admission_no" in /home4/digischoolclo558/public_html/online/student/ajax/fee_report.php on line 7
+[08-Dec-2025 08:04:12 UTC] PHP Warning:  Undefined array key "admission_no" in /home4/digischoolclo558/public_html/online/student/ajax/fee_report.php on line 7
+[08-Dec-2025 08:04:16 UTC] PHP Warning:  Undefined array key "admission_no" in /home4/digischoolclo558/public_html/online/student/ajax/fee_report.php on line 7
+[09-Dec-2025 08:38:12 UTC] PHP Warning:  Undefined variable $start_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 23
+[09-Dec-2025 08:38:12 UTC] PHP Warning:  Undefined variable $end_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 23
+[09-Dec-2025 08:38:12 UTC] PHP Warning:  Undefined variable $start_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 40
+[09-Dec-2025 08:38:12 UTC] PHP Warning:  Undefined variable $end_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 40
+[09-Dec-2025 08:38:39 UTC] PHP Warning:  Undefined variable $start_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 23
+[09-Dec-2025 08:38:39 UTC] PHP Warning:  Undefined variable $end_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 23
+[09-Dec-2025 08:38:39 UTC] PHP Warning:  Undefined variable $start_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 40
+[09-Dec-2025 08:38:39 UTC] PHP Warning:  Undefined variable $end_date in /home4/digischoolclo558/public_html/online/student/ajax/attendance.php on line 40
+[10-Dec-2025 08:41:14 UTC] PHP Warning:  Undefined array key 4 in /home4/digischoolclo558/public_html/online/student/ajax/assignment.php on line 45
+[10-Dec-2025 08:41:14 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'asc  LIMIT 0  ,20000' at line 1 in /home4/digischoolclo558/public_html/online/student/ajax/assignment.php:47
+Stack trace:
+#0 /home4/digischoolclo558/public_html/online/student/ajax/assignment.php(47): mysqli_query(Object(mysqli), 'SELECT * FROM `...')
+#1 {main}
+  thrown in /home4/digischoolclo558/public_html/online/student/ajax/assignment.php on line 47
